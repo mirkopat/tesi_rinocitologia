@@ -227,7 +227,7 @@ python evaluate_clinical_dfine.py
 ==================================================
 CONFRONTO ENDOTIPI
 ==================================================
-Paziente 1: GT=nares           | Pred=nares           | ✔
+Paziente 1: GT=nares           | Pred=nares           | ✅
 
 Accuratezza endotipi: 1/1 = 100.00%
 ```
