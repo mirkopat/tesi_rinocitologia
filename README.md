@@ -12,7 +12,7 @@
 
 ---
 
-## 📑 Indice
+## Indice
 
 - [Descrizione del Progetto](#-descrizione-del-progetto)
 - [Obiettivi della Tesi](#-obiettivi-della-tesi)
