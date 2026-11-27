@@ -14,34 +14,34 @@
 
 ## 📑 Indice
 
-- [📋 Descrizione del Progetto](#-descrizione-del-progetto)
-- [🎯 Obiettivi della Tesi](#-obiettivi-della-tesi)
-- [📁 Struttura del Repository](#-struttura-del-repository)
-- [🔧 Setup e Installazione](#-setup-e-installazione)
+- [Descrizione del Progetto](#-descrizione-del-progetto)
+- [Obiettivi della Tesi](#-obiettivi-della-tesi)
+- [Struttura del Repository](#-struttura-del-repository)
+- [Setup e Installazione](#-setup-e-installazione)
   - [Prerequisiti](#prerequisiti)
   - [Installazione](#installazione)
-- [🚀 Addestramento dei Modelli](#-addestramento-dei-modelli)
+- [Addestramento dei Modelli](#-addestramento-dei-modelli)
   - [YOLO (v10, v11, v12)](#yolo-v10-v11-v12)
   - [RF-DETR](#rf-detr)
   - [D-FINE](#d-fine)
-- [📊 Valutazione](#-valutazione)
+- [Valutazione](#-valutazione)
   - [Calcolo delle metriche cliniche](#calcolo-delle-metriche-cliniche)
   - [Output atteso](#output-atteso)
-- [📊 Risultati](#-risultati)
+- [Risultati](#-risultati)
   - [Metriche di Detection](#metriche-di-detection)
   - [Metriche Cliniche (Paziente Virtuale)](#metriche-cliniche-paziente-virtuale)
   - [Analisi dei Gradi AICNA](#analisi-dei-gradi-aicna)
    - [Ranking Finale - mAP50 (Detection)](#ranking-finale---map50-detection)
    - [Ranking Finale - Accuratezza Gradi AICNA](#ranking-finale---accuratezza-gradi-aicna)
-- [🔍 Conclusioni Chiave](#-conclusioni-chiave)
-- [📚 Riferimenti Bibliografici](#-riferimenti-bibliografici)
-- [📝 Note Tecniche](#-note-tecniche)
+- [Conclusioni Chiave](#-conclusioni-chiave)
+- [Riferimenti Bibliografici](#-riferimenti-bibliografici)
+- [Note Tecniche](#-note-tecniche)
   - [Su Windows](#su-windows)
   - [Sul Dataset](#sul-dataset)
   - [Sui Modelli](#sui-modelli)
-- [📄 Licenza](#-licenza)
+- [Licenza](#-licenza)
 
-## 📋 Descrizione del Progetto
+## Descrizione del Progetto
 
 La citologia nasale è una tecnica diagnostica minimamente invasiva che permette di identificare i diversi endotipi di rinite attraverso l'analisi microscopica delle cellule nasali. L'interpretazione del referto segue protocolli standardizzati che includono il conteggio di 50 campi microscopici per vetrino e l'applicazione di griglie semi-quantitative (AICNA) per la classificazione degli endotipi (NARES, NARMA, NARESMA, NARNE).
 
@@ -49,7 +49,7 @@ Questa tesi si pone l'obiettivo di **confrontare metriche di object detection st
 
 ---
 
-## 🎯 Obiettivi della Tesi
+## Obiettivi della Tesi
 
 1. **Addestrare e confrontare tre architetture di object detection** diverse da quelle già valutate su NMCD:
    - YOLOv10 (nano e medium)
@@ -71,7 +71,7 @@ Questa tesi si pone l'obiettivo di **confrontare metriche di object detection st
 
 ---
 
-## 📁 Struttura del Repository
+## Struttura del Repository
 ```bash
 tesi_rinocitologia/
 │
@@ -129,7 +129,7 @@ tesi_rinocitologia/
 
 ---
 
-## 🔧 Setup e Installazione
+## Setup e Installazione
 
 ### Prerequisiti
                                                               
@@ -159,7 +159,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
 
 ```
 
-## 🚀 Addestramento dei Modelli
+## Addestramento dei Modelli
 ### YOLO (v10, v11, v12)
 ```bash
 # Esempio per YOLOv10m - 50 epoche
@@ -203,7 +203,7 @@ python src/train_rfdetr.py  # Modifica EPOCHS = 100
 Vedi le istruzioni dettagliate in `dfine_scripts/README.md`.
 
 
-## 📊 Valutazione
+## Valutazione
 ### Calcolo delle metriche cliniche:
 ```bash
 # Per YOLO
@@ -220,21 +220,21 @@ python evaluate_clinical_dfine.py
 ### Output atteso
 
 ```text
-🔬 Paziente 1: 50 immagini
+   Paziente 1: 50 immagini
    GT: {'epithelial': 503, 'goblet_cell': 51, ...}
    Pred: {'epithelial': 450, 'eosinophil': 55, ...}
 
 ==================================================
 CONFRONTO ENDOTIPI
 ==================================================
-Paziente 1: GT=nares           | Pred=nares           | ✅
+Paziente 1: GT=nares           | Pred=nares           | ✔
 
-📊 Accuratezza endotipi: 1/1 = 100.00%
+Accuratezza endotipi: 1/1 = 100.00%
 ```
 
 ---
 
-## 📊 Risultati
+## Risultati
 
 ### Metriche di Detection
 
@@ -324,7 +324,7 @@ Paziente 1: GT=nares           | Pred=nares           | ✅
 | 5° | YOLO12n (100 ep) | 25.00% |
 | 5° | YOLO12m (50 ep) | 25.00% |
 
-## 🔍 Conclusioni Chiave
+## Conclusioni Chiave
 
 1. **Il disallineamento è confermato:** I modelli con mAP più alta non sono necessariamente quelli che classificano correttamente l'endotipo.
 2. **Solo D-FINE classifica correttamente NARES** (con soglia 0.6).
@@ -332,7 +332,7 @@ Paziente 1: GT=nares           | Pred=nares           | ✅
 4. **I modelli RF-DETR sottostimano eosinofili e mastociti**, portando a una falsa diagnosi di NARNE.
 5. **L'accuratezza dei gradi AICNA** è massima per RF-DETR (50 ep) con **75.00%**, mentre il miglior modello YOLO (YOLO11m) si ferma al 50%.
 
-## 📚 Riferimenti Bibliografici
+## Riferimenti Bibliografici
 - **Camporeale et al. (2026)** - A nasal cytology dataset for object detection and deep learning
 Biomedical Signal Processing and Control
 
@@ -351,7 +351,7 @@ Cureus
 - **Zhang et al. (2026)** - Development of Artificial Intelligence for Quantitative Assessment of Nasal Inflammatory Cytology
 International Forum of Allergy & Rhinology
 
-## 📝 Note Tecniche
+## Note Tecniche
 ### Su Windows
 - Usare `workers=0` per evitare deadlock nel multiprocessing
 
@@ -377,7 +377,7 @@ International Forum of Allergy & Rhinology
 
 - **EfficientDet**: Testato ma abbandonato per conflitti di libreria
 
-## 📄 Licenza
+## Licenza
 
 Questo progetto è realizzato a scopo di tesi di laurea. Tutti i diritti riservati.
 
