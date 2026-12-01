@@ -1,12 +1,15 @@
 # D-FINE/evaluate_clinical_dfine.py
 #
 # SCOPO: Valutazione clinica di D-FINE sul dataset NMCD.
+# Calcola l'endotipo predetto e i gradi AICNA aggregando le predizioni
+# a livello di "paziente virtuale" (50 campi del validation set).
+#
+# USO: python D-FINE/evaluate_clinical_dfine.py
+# INPUT: ../data/NMCD.coco/valid/ e checkpoint in output/dfine_hgnetv2_s_custom/
+# OUTPUT: stampa a video conteggi, gradi AICNA e endotipo predetto
+#
 # AUTORE: Mirko Patruno
 # DATA: Settembre 2026
-#
-# Questo script adatta la pipeline di inferenza ufficiale di D-FINE
-# (tools/inference/torch_inf.py) per calcolare le metriche cito-cliniche
-# sul validation set del dataset NMCD.
 
 import json
 import torch
@@ -19,8 +22,6 @@ from tqdm import tqdm
 import sys
 import os
 
-# Aggiungi la cartella principale del progetto D-FINE al path di Python
-# per poter importare i moduli da 'src'
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), ".")))
 from src.core import YAMLConfig
 
@@ -31,7 +32,7 @@ from src.core import YAMLConfig
 CONFIG_PATH = "configs/dfine/custom/dfine_hgnetv2_s_custom.yml"
 CHECKPOINT_PATH = "output/dfine_hgnetv2_s_custom/best_stg1.pth"
 DATA_DIR = "../data/NMCD.coco"
-CONFIDENCE_THRESHOLD = 0.6 # buon bilanciamento
+CONFIDENCE_THRESHOLD = 0.6
 
 # Mappa dei nomi: COCO originale -> nome clinico
 CLASS_NAME_MAP = {
@@ -51,33 +52,27 @@ CLINICAL_CLASSES = ['epithelial', 'neutrophil', 'eosinophil', 'mast_cell',
                     'lymphocyte', 'goblet_cell', 'metaplastic', 'ciliated']
 
 # ============================================================================
-# 2. CARICA MODELLO E POSTPROCESSOR (PIPELINE CORRETTA)
+# 2. CARICA MODELLO
 # ============================================================================
 
 print(f"🔍 Caricamento D-FINE da: {CHECKPOINT_PATH}")
 
-# Carica la configurazione
 cfg = YAMLConfig(CONFIG_PATH, resume=CHECKPOINT_PATH)
 
-# Gestione dei pesi pre-addestrati del backbone
 if "HGNetv2" in cfg.yaml_cfg:
     cfg.yaml_cfg["HGNetv2"]["pretrained"] = False
 
-# Carica lo state_dict dal checkpoint
 checkpoint = torch.load(CHECKPOINT_PATH, map_location="cpu")
 if "ema" in checkpoint:
     state = checkpoint["ema"]["module"]
 else:
     state = checkpoint["model"]
 
-# Carica lo stato nel modello di training
 cfg.model.load_state_dict(state)
 
-# Definisci un wrapper per l'inferenza, come in torch_inf.py
 class Model(nn.Module):
     def __init__(self, cfg):
         super().__init__()
-        # Converti modello e postprocessor in modalità 'deploy'
         self.model = cfg.model.deploy()
         self.postprocessor = cfg.postprocessor.deploy()
 
@@ -102,9 +97,7 @@ with open(ann_file, 'r') as f:
 
 images = coco_data['images']
 annotations = coco_data['annotations']
-# Mappa le categorie, escludendo 'cells'
 categories = {cat['id']: cat['name'] for cat in coco_data['categories'] if cat['name'] != 'cells'}
-# Crea una lista ordinata dei nomi delle classi per indicizzare i label di D-FINE
 category_names_ordered = [categories[i] for i in sorted(categories.keys())]
 
 print(f"   Immagini: {len(images)}")
@@ -127,7 +120,6 @@ pred_counts = Counter()
 
 print("\n📊 Valutazione su 50 immagini (paziente virtuale)...")
 
-# Definisci le trasformazioni come in torch_inf.py
 transforms = T.Compose([
     T.Resize((640, 640)),
     T.ToTensor(),
@@ -135,11 +127,10 @@ transforms = T.Compose([
 
 for img in tqdm(images, desc="Inferenza"):
     img_path = Path(DATA_DIR) / "valid" / "images" / Path(img['file_name']).name
-    
+
     if not img_path.exists():
         continue
-    
-    # Ground truth
+
     for ann in anns_by_image.get(img['id'], []):
         cat_id = ann['category_id']
         if cat_id in categories:
@@ -147,28 +138,25 @@ for img in tqdm(images, desc="Inferenza"):
             cat_name = CLASS_NAME_MAP.get(cat_name, cat_name)
             if cat_name in CLINICAL_CLASSES:
                 gt_counts[cat_name] += 1
-    
-    # Predizione con la pipeline corretta
+
     im_pil = Image.open(img_path).convert("RGB")
     w, h = im_pil.size
     orig_size = torch.tensor([[w, h]]).to(device)
-    
+
     im_data = transforms(im_pil).unsqueeze(0).to(device)
-    
-    # Inferenza
+
     with torch.no_grad():
         labels, boxes, scores = model(im_data, orig_size)
-    
-    # Estrai predizioni
+
     scr = scores[0]
     lab = labels[0][scr > CONFIDENCE_THRESHOLD]
-    
+
     for label_tensor in lab:
         label_idx = label_tensor.item()
         if label_idx < len(category_names_ordered):
             cat_name_orig = category_names_ordered[label_idx]
             cat_name = CLASS_NAME_MAP.get(cat_name_orig, cat_name_orig)
-            
+
             if cat_name in CLINICAL_CLASSES:
                 pred_counts[cat_name] += 1
 

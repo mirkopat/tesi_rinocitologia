@@ -1,10 +1,12 @@
 # src/train_yolo_medium.py
 # 
-# SCOPO: Addestramento del modello YOLOv10 MEDIUM sul dataset NMCD.
+# SCOPO: Addestramento del modello YOLOv10 (50 epoche) MEDIUM sul dataset NMCD.
 # AUTORE: Mirko Patruno
 # DATA: Settembre 2026
 #
-# Questo script addestra YOLOv10m (medium) per confrontarlo con YOLOv10n.
+# Questo script addestra YOLOv10m (medium con 50 epoche) per confrontarlo con YOLOv10n.
+# Salva i risultati in results/yolo11_medium. Per la versione nano, usare train_yolo11.py
+# o train_yolo11_nano_100.py.
 # Si ipotizza che un modello più grande possa migliorare le performance
 # sulle classi rare e difficili (neutrofili, linfociti).
 

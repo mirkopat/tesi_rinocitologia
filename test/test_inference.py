@@ -1,4 +1,17 @@
-# test/test_inference.py (modificato)
+# test/test_inference.py
+#
+# SCOPO: Verifica che un modello RT-DETR (Hugging Face) carichi correttamente
+# e produca predizioni su un'immagine del validation set. Se non produce
+# predizioni, stampa informazioni di debug sugli output grezzi del modello.
+#
+# USO: python test/test_inference.py [checkpoint]
+#      Esempio: python test/test_inference.py results/rtdetr/final_model
+#
+# INPUT: data/NMCD.coco/valid/ e checkpoint RT-DETR
+# OUTPUT: stampa a video numero di box rilevati, score e label; oppure debug
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 import sys
 import json

@@ -1,16 +1,17 @@
 # src/evaluate_clinical_full.py
 #
 # SCOPO: Valutazione clinica completa (endotipo + gradi AICNA) per YOLO e RF-DETR.
+# Calcola conteggi per classe, endotipo predetto e gradi AICNA, confrontandoli
+# con il ground truth. Per D-FINE, usare lo script dedicato in D-FINE/evaluate_clinical_dfine_full.py
+#
+# USO: python src/evaluate_clinical_full.py --model <yolo|rfdetr> --path <percorso_modello>
+#      Esempio: python src/evaluate_clinical_full.py --model yolo --path runs/detect/results/yolo11/exp/weights/best.pt
+#
+# INPUT: data/NMCD.coco/valid/ e checkpoint del modello
+# OUTPUT: stampa a video conteggi, gradi AICNA, endotipo predetto e riepilogo
+#
 # AUTORE: Mirko Patruno
 # DATA: Settembre 2026
-#
-# Questo script unifica la valutazione clinica per YOLO e RF-DETR.
-# Per D-FINE, usare lo script dedicato in D-FINE/evaluate_clinical_dfine_full.py
-#
-# Calcola:
-# 1. Conteggi per classe (ground truth e predetti)
-# 2. Endotipo predetto (NARES, NARMA, NARNE, NARESMA)
-# 3. Gradi AICNA per ogni citotipo e confronto con il ground truth
 
 import json
 import sys

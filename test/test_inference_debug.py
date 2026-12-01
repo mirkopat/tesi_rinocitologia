@@ -1,4 +1,15 @@
 # test/test_inference_debug.py
+#
+# SCOPO: Debug approfondito di un modello RT-DETR (Hugging Face). Ispeziona
+# gli output grezzi del modello (logits, pred_boxes) e applica una soglia
+# manuale per capire perché non produce predizioni.
+#
+# USO: python test/test_inference_debug.py
+# INPUT: data/NMCD.coco/valid/images/ e checkpoint in results/rtdetr/final_model
+# OUTPUT: stampa a video shape, score e label degli output grezzi
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 from transformers import RTDetrForObjectDetection, RTDetrImageProcessor
 import torch

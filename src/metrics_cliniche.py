@@ -1,12 +1,17 @@
 # src/metrics_cliniche.py
-# 
-# SCOPO: Metriche cliniche per la citologia nasale.
-# AUTORE: Mirko Patruno
-# DATA: Settembre 2026
+#
+# SCOPO: Metriche cliniche per la citologia nasale (gradi AICNA e classificazione
+# degli endotipi). Le percentuali per l'endotipo sono calcolate sui leucociti
+# (neutrofili + eosinofili + linfociti + mastociti), come da protocollo interno.
 #
 # RIFERIMENTI:
 # - Macchi et al., "Standardization of Nasal Cytology: An Expert-based Delphi Consensus", 2026
 # - Gelardi, "Nasal cytology in the rhinology-allergy clinic", 2025
+#
+# USO: importato da altri script (es. evaluate_clinical_full.py)
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 # ============================================================================
 # 1. GRIGLIA SEMI-QUANTITATIVA AICNA (Tabella 2.13 della tesi Camporeale)

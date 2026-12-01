@@ -1,5 +1,14 @@
 # src/calculate_ap_per_class_yolo.py
-# Calcola AP per classe per YOLO usando pycocotools
+#
+# SCOPO: Calcola l'AP per classe per YOLO sul validation set del dataset NMCD,
+# usando pycocotools per la valutazione standard COCO.
+#
+# USO: python src/calculate_ap_per_class_yolo.py
+# INPUT: data/NMCD.coco/valid/ e checkpoint in runs/detect/results/
+# OUTPUT: stampa a video AP per classe (IoU=0.50)
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 import json
 import os

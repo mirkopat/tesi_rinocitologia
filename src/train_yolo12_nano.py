@@ -1,8 +1,11 @@
 # src/train_yolo12_nano.py
 #
-# SCOPO: Addestramento di YOLO12 NANO sul dataset NMCD.
+# SCOPO: Addestramento di YOLO12 NANO (50 epoche) sul dataset NMCD.
 # AUTORE: Mirko Patruno
 # DATA: Settembre 2026
+#
+# Questo script addestra YOLO12n per 50 epoche e salva i risultati in
+# results/yolo12_nano. Per la versione con 100 epoche, usare train_yolo12_nano_100.py.
 
 from ultralytics import YOLO
 import torch

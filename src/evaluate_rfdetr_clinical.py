@@ -1,5 +1,15 @@
 # src/evaluate_rfdetr_clinical.py
-# Valutazione clinica di RF-DETR sul dataset NMCD
+#
+# SCOPO: Valutazione clinica di RF-DETR sul dataset NMCD.
+# Calcola i conteggi per classe e le predizioni aggregate a livello di
+# "paziente virtuale" (50 campi microscopici), confrontandoli con il ground truth.
+#
+# USO: python src/evaluate_rfdetr_clinical.py
+# INPUT: data/NMCD.coco/valid/ e checkpoint in results/rfdetr*/
+# OUTPUT: stampa a video conteggi, distribuzione per classe e recall approssimativo
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 from rfdetr import RFDETRBase
 import json

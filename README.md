@@ -20,6 +20,7 @@
 - [Setup e Installazione](#-setup-e-installazione)
   - [Prerequisiti](#prerequisiti)
   - [Installazione](#installazione)
+  - [Dipendenze principali](#dipendenze-principali)
 - [Addestramento dei Modelli](#-addestramento-dei-modelli)
   - [YOLO (v10, v11, v12)](#yolo-v10-v11-v12)
   - [RF-DETR](#rf-detr)
@@ -31,8 +32,8 @@
   - [Metriche di Detection](#metriche-di-detection)
   - [Metriche Cliniche (Paziente Virtuale)](#metriche-cliniche-paziente-virtuale)
   - [Analisi dei Gradi AICNA](#analisi-dei-gradi-aicna)
-   - [Ranking Finale - mAP50 (Detection)](#ranking-finale---map50-detection)
-   - [Ranking Finale - Accuratezza Gradi AICNA](#ranking-finale---accuratezza-gradi-aicna)
+  - [Ranking Finale - mAP50 (Detection)](#ranking-finale---map50-detection)
+  - [Ranking Finale - Accuratezza Gradi AICNA](#ranking-finale---accuratezza-gradi-aicna)
 - [Conclusioni Chiave](#-conclusioni-chiave)
 - [Riferimenti Bibliografici](#-riferimenti-bibliografici)
 - [Note Tecniche](#-note-tecniche)
@@ -40,6 +41,8 @@
   - [Sul Dataset](#sul-dataset)
   - [Sui Modelli](#sui-modelli)
 - [Licenza](#-licenza)
+
+---
 
 ## Descrizione del Progetto
 
@@ -52,7 +55,7 @@ Questa tesi si pone l'obiettivo di **confrontare metriche di object detection st
 ## Obiettivi della Tesi
 
 1. **Addestrare e confrontare tre architetture di object detection** diverse da quelle già valutate su NMCD:
-   - YOLOv10 (nano e medium)
+   - YOLO (v10, v11, v12)
    - RF-DETR (transformer-based, 20/50/100 epoche)
    - D-FINE (transformer-based, 50 epoche)
 
@@ -72,15 +75,16 @@ Questa tesi si pone l'obiettivo di **confrontare metriche di object detection st
 ---
 
 ## Struttura del Repository
+
 ```bash
 tesi_rinocitologia/
 │
 ├── data/
 │ └── NMCD.coco/                       # Dataset in formato COCO
-│ ├── train/                           # 400 immagini per l'addestramento
-│ ├── valid/                           # 50 immagini per la validazione
-│ ├── test/                            # 50 immagini per il test
-│ └── data.yaml                        # Configurazione per YOLO
+│   ├── train/                         # 400 immagini per l'addestramento
+│   ├── valid/                         # 50 immagini per la validazione
+│   ├── test/                          # 50 immagini per il test
+│   └── data.yaml                      # Configurazione per YOLO
 │
 ├── notebooks/
 │ ├── 01_esplorazione_dataset.ipynb
@@ -89,42 +93,48 @@ tesi_rinocitologia/
 │
 ├── src/
 │ ├── convert_coco_to_yolo.py          # Conversione COCO → YOLO
-│ ├── train_yolo.py                    # Addestramento YOLOv10n (50 ep)
-│ ├── train_yolo_medium.py             # Addestramento YOLOv10m (50 ep)
-│ ├── train_yolo_nano_v2.py            # Addestramento YOLOv10n (100 ep)
-│ ├── train_rfdetr.py                  # Addestramento RF-DETR
-│ ├── evaluate_clinical.py             # Valutazione clinica YOLO
+│ ├── check_labels.py                  # Analisi distribuzione classi YOLO
+│ ├── fix_coco_paths.py                # Corregge percorsi immagini COCO
+│ ├── metrics_cliniche.py              # Gradi AICNA e classificazione endotipi
+│ │
+│ ├── train_yolo.py                    # YOLOv10n (50 ep)
+│ ├── train_yolo_medium.py             # YOLOv10m (50 ep)
+│ ├── train_yolo_nano_v2.py            # YOLOv10n (100 ep)
+│ ├── train_yolo11_nano.py             # YOLO11n (50 ep)
+│ ├── train_yolo11_nano_100.py         # YOLO11n (100 ep)
+│ ├── train_yolo11_medium.py           # YOLO11m (50 ep)
+│ ├── train_yolo12_nano.py             # YOLO12n (50 ep)
+│ ├── train_yolo12_nano_100.py         # YOLO12n (100 ep)
+│ ├── train_yolo12_medium.py           # YOLO12m (50 ep)
+│ ├── train_rfdetr.py                  # RF-DETR (20/50/100 ep)
+│ │
+│ ├── evaluate_clinical.py             # Valutazione clinica YOLO (base)
+│ ├── evaluate_clinical_full.py        # Valutazione clinica completa (YOLO + RF-DETR)
 │ ├── evaluate_rfdetr_clinical.py      # Valutazione clinica RF-DETR
+│ ├── evaluate_clinical_from_predictions.py  # Valutazione da CSV (altro tesista)
+│ │
 │ ├── calculate_ap_per_class_rfdetr.py # AP per classe RF-DETR
-│ ├── metrics_cliniche.py              # Metriche cliniche
-│ └── utils.py                         # Funzioni di utilità
+│ └── calculate_ap_per_class_yolo.py   # AP per classe YOLO
 │
-├── dfine_scripts/                     # Script personalizzati per D-FINE
-│ ├── README.md
-│ ├── evaluate_clinical_dfine.py
-│ ├── calculate_ap_per_class.py
-│ ├── convert_annotations.py
-│ ├── fix_categories.py
-│ ├── fix_filenames.py
-│ └── configs/
-│ ├── custom_detection.yml
-│ ├── custom_optimizer.yml
-│ ├── custom_runtime.yml
-│ └── dfine_hgnetv2_s_custom.yml
+├── D-FINE/                            # Repository esterno con script personalizzati
+│ ├── calculate_ap_per_class.py        # AP per classe D-FINE
+│ ├── evaluate_clinical_dfine.py       # Valutazione clinica D-FINE (base)
+│ ├── evaluate_clinical_dfine_full.py  # Valutazione clinica D-FINE (completa)
+│ └── ...
 │
-├── lavoro_tesista/                      # Analisi delle metriche cliniche su lavoro di altro tesista
-│   ├── README.md
-│   ├── requirements.txt
-│   └── configs/
+├── test/                              # Script di test/debug
+│ ├── test_inference.py
+│ ├── test_inference_debug.py
+│ ├── test_load_model.py
+│ └── list_timm_models.py
 │
-├── test/                              # Script di test
 ├── requirements.txt                   # Dipendenze Python
 └── README.md                          # Questo file
 ```
 
 **Note:**
 - Le cartelle `results/`, `runs/`, `weights/` e i file `*.pt`, `*.pth`, `*.safetensors` **non sono incluse** nel repository perché troppo pesanti. Chi vuole riprodurre i risultati deve riaddestrare i modelli.
-- La cartella `D-FINE/` **non è inclusa** perché è un repository esterno. Vedi `dfine_scripts/README.md` per le istruzioni.
+- La cartella `D-FINE/` **non è inclusa** perché è un repository esterno. Vedi `D-FINE/README.md` per le istruzioni.
 - Le immagini del dataset (`data/NMCD.coco/*/images/`) **non sono incluse** perché pesanti. Il dataset va scaricato separatamente.
 
 ---
@@ -152,36 +162,54 @@ source venv/bin/activate  # Su Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
 
 # 4. Installa PyTorch con CUDA (se hai GPU NVIDIA)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 
 # 5. Per CPU (senza CUDA)
 # pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 
 ```
 
+### Dipendenze principali
+
+Il file `requirements.txt` include:
+- `ultralytics` — YOLO (v10, v11, v12)
+- `rfdetr` — RF-DETR
+- `pycocotools` — Valutazione COCO (mAP, AP per classe)
+- `torch`, `torchvision` — PyTorch
+- `pandas`, `numpy`, `matplotlib` — Analisi dati e grafici
+- `tqdm` — Barre di progresso
+- `Pillow` — Gestione immagini
+- `openpyxl` — Lettura/scrittura Excel (risultati)
+
 ## Addestramento dei Modelli
 ### YOLO (v10, v11, v12)
 ```bash
-# Esempio per YOLOv10m - 50 epoche
-python src/train_yolo.py --model yolov10m --epochs 50
+# YOLOv10n (50 ep)
+python src/train_yolo.py
 
-# Esempio per YOLOv10n - 100 epoche
-python src/train_yolo.py --model yolov10n --epochs 100
+# YOLOv10m (50 ep)
+python src/train_yolo_medium.py
 
-# Esempio per YOLO11n - 50 epoche
-python src/train_yolo.py --model yolo11n --epochs 50
+# YOLOv10n (100 ep)
+python src/train_yolo_nano_v2.py
 
-# Esempio per YOLO11m - 50 epoche
-python src/train_yolo.py --model yolo11m --epochs 50
+# YOLO11n (50 ep)
+python src/train_yolo11_nano.py
 
-# Esempio per YOLO11n - 100 epoche
-python src/train_yolo.py --model yolo11n --epochs 100
+# YOLO11n (100 ep)
+python src/train_yolo11_nano_100.py
 
-# Esempio per YOLO12m - 50 epoche
-python src/train_yolo.py --model yolo12m --epochs 50
+# YOLO11m (50 ep)
+python src/train_yolo11_medium.py
 
-# Esempio per YOLO12n - 100 epoche
-python src/train_yolo.py --model yolo12n --epochs 100
+# YOLO12n (50 ep)
+python src/train_yolo12_nano.py
+
+# YOLO12n (100 ep)
+python src/train_yolo12_nano_100.py
+
+# YOLO12m (50 ep)
+python src/train_yolo12_medium.py
 ```
 
 **Nota**: adatta i comandi in base alla struttura effettiva dei tuoi script di training. Se hai script separati come train_yolo_medium.py o train_yolo_nano_v2.py, usa quelli al posto del parametro --model.
@@ -200,21 +228,22 @@ python src/train_rfdetr.py  # Modifica EPOCHS = 100
 
 ### D-FINE
 
-Vedi le istruzioni dettagliate in `dfine_scripts/README.md`.
+Vedi le istruzioni dettagliate in `D-FINE/README.md`.
 
 
 ## Valutazione
 ### Calcolo delle metriche cliniche:
 ```bash
-# Per YOLO
-python src/evaluate_clinical.py
+# Valutazione clinica completa (YOLO o RF-DETR)
+python src/evaluate_clinical_full.py --model yolo --path runs/detect/results/yolo11/exp/weights/best.pt
+python src/evaluate_clinical_full.py --model rfdetr --path results/rfdetr_50ep
 
-# Per RF-DETR
+# Valutazione clinica specifica per RF-DETR
 python src/evaluate_rfdetr_clinical.py
 
-# Per D-FINE
+# Valutazione clinica specifica per D-FINE
 cd D-FINE
-python evaluate_clinical_dfine.py
+python evaluate_clinical_dfine_full.py
 ```
 
 ### Output atteso
@@ -229,7 +258,7 @@ CONFRONTO ENDOTIPI
 ==================================================
 Paziente 1: GT=nares           | Pred=nares           | ✅
 
-Accuratezza endotipi: 1/1 = 100.00%
+   Accuratezza endotipi: 1/1 = 100.00%
 ```
 
 ---
@@ -280,14 +309,14 @@ Accuratezza endotipi: 1/1 = 100.00%
 
 | Citotipo | GT | YOLOv10n (50) | YOLOv10m (50) | YOLO11m (50) | RF-DETR (50) | D-FINE (50) |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| epithelial | ++++ | +/++ | ++ | - | ++++ | ++++ |
-| neutrophil | ++++ | 0 | 0 | - | ++++ | ++++ |
-| eosinophil | ++++ | ++++ | ++++ | - | ++++ | ++++ |
-| mast_cell | + | ++++ | ++++ | - | 0 | 0 |
-| lymphocyte | +++ | ++ | + | - | 0 | 0 |
-| goblet_cell | + | 0 | 0 | - | + | + |
-| metaplastic | + | 0 | 0 | - | + | + |
-| ciliated | + | + | + | - | + | 0 |
+| epithelial | ++++ | +/++ | ++ | + | ++++ | ++++ |
+| neutrophil | ++++ | 0 | 0 | + | ++++ | ++++ |
+| eosinophil | ++++ | ++++ | ++++ | ++++ | ++++ | ++++ |
+| mast_cell | + | ++++ | ++++ | ++++ | 0 | 0 |
+| lymphocyte | +++ | ++ | ++ | +++ | 0 | 0 |
+| goblet_cell | + | 0 | + | + | + | + |
+| metaplastic | + | 0 | 0 | 0 | + | + |
+| ciliated | + | + | + | + | + | 0 |
 | **Accuratezza** | - | **25%** | **37.5%** | **50%** | **75%** | **62.5%** |
 
 ### Ranking Finale - mAP50 (Detection)
@@ -317,6 +346,7 @@ Accuratezza endotipi: 1/1 = 100.00%
 | 🥈 **2°** | **D-FINE (50 ep)** | **62.50%** |
 | 🥉 **3°** | **YOLO11m (50 ep)** | **50.00%** |
 | 4° | YOLOv10m (50 ep) | 37.50% |
+| 4° | YOLO11n (100 ep) | 37.50% |
 | 5° | YOLOv10n (50 ep) | 25.00% |
 | 5° | YOLOv10n (100 ep) | 25.00% |
 | 5° | YOLO11n (50 ep) | 25.00% |
@@ -379,8 +409,12 @@ International Forum of Allergy & Rhinology
 
 ## Licenza
 
-Questo progetto è realizzato a scopo di tesi di laurea. Tutti i diritti riservati.
+Questo progetto è distribuito con licenza **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.  
+Puoi condividere e adattare il materiale per scopi non commerciali, citando l'autore e condividendo con la stessa licenza.
+
+Per maggiori informazioni: https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 ---
 
-**Ultimo aggiornamento:** Settembre 2026
+**Ultimo aggiornamento:** Novembre 2026
+

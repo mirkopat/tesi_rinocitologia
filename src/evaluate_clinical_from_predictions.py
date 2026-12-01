@@ -1,4 +1,18 @@
 # src/evaluate_clinical_from_predictions.py
+#
+# SCOPO: Valuta le metriche cito-cliniche (endotipo e gradi AICNA) a partire
+# da file di predizioni in formato CSV, aggregando i risultati a livello di
+# "paziente virtuale" (N immagini per paziente).
+#
+# USO: python src/evaluate_clinical_from_predictions.py --model <nome> --split <valid|test>
+#      Esempio: python src/evaluate_clinical_from_predictions.py --model transfer_learning --split valid
+#
+# INPUT: lavoro_tesista/outputs/<model>/*.csv e annotazioni COCO
+# OUTPUT: stampa a video endotipo predetto, gradi AICNA e riepilogo
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
+
 import argparse
 import json
 import sys

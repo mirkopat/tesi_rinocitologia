@@ -1,4 +1,15 @@
-# src/convert_coco_to_yolo.py (VERSIONE CORRETTA)
+# src/convert_coco_to_yolo.py
+#
+# SCOPO: Converte le annotazioni COCO in formato YOLO (.txt) per il dataset NMCD.
+# Per ogni immagine viene creato un file .txt con una riga per ogni bounding box,
+# nel formato: <class_id> <x_center> <y_center> <width> <height> (normalizzati 0-1).
+#
+# USO: python src/convert_coco_to_yolo.py
+# INPUT: data/NMCD.coco/{train,valid,test}/_annotations.coco.json
+# OUTPUT: data/NMCD.coco/{train,valid,test}/labels/*.txt
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 import json
 from pathlib import Path

@@ -1,4 +1,14 @@
 # src/list_timm_models.py
+#
+# SCOPO: Elenca i modelli di object detection disponibili nella libreria timm,
+# con particolare attenzione a EfficientDet. Serve per verificare quali modelli
+# sono disponibili prima di addestrarne uno.
+#
+# USO: python src/list_timm_models.py
+# OUTPUT: stampa a video l'elenco dei modelli di detection trovati in timm
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 import timm
 
 print("🔍 Modelli disponibili in timm:")

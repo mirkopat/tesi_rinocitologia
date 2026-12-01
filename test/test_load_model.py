@@ -1,4 +1,15 @@
 # src/test_load_model.py
+#
+# SCOPO: Verifica che diversi checkpoint di RT-DETR (Hugging Face) si carichino
+# correttamente e che i pesi non siano casuali. Stampa numero di parametri,
+# media e deviazione standard del primo peso.
+#
+# USO: python src/test_load_model.py
+# INPUT: checkpoint in results/rtdetr/
+# OUTPUT: stampa a video parametri totali, trainable e statistiche sui pesi
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 from transformers import RTDetrForObjectDetection
 import torch

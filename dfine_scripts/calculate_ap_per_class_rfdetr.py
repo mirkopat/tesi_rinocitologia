@@ -1,6 +1,12 @@
 # src/calculate_ap_per_class_rfdetr.py
 #
-# SCOPO: Calcolare AP per classe per RF-DETR usando pycocotools.
+# SCOPO: Calcola l'AP per classe per RF-DETR sul validation set del dataset NMCD,
+# usando pycocotools per la valutazione standard COCO.
+#
+# USO: python src/calculate_ap_per_class_rfdetr.py
+# INPUT: data/NMCD.coco/valid/ e checkpoint in results/rfdetr*/
+# OUTPUT: stampa a video AP per classe (IoU=0.50)
+#
 # AUTORE: Mirko Patruno
 # DATA: Settembre 2026
 
@@ -19,7 +25,9 @@ from pycocotools.cocoeval import COCOeval
 # 1. CONFIGURAZIONE
 # ============================================================================
 
-MODEL_PATH = "results/rfdetr"  # "results/rfdetr" per 20 epoche, "results/rfdetr_50ep" per 50 epoche e "results/rfdetr_100ep" per 100 epoche
+# Modello da valutare: "results/rfdetr" per 20 epoche,
+# "results/rfdetr_50ep" per 50 epoche, "results/rfdetr_100ep" per 100 epoche
+MODEL_PATH = "results/rfdetr"
 DATA_DIR = "data/NMCD.coco"
 CONFIDENCE_THRESHOLD = 0.6
 
@@ -49,7 +57,6 @@ with open('temp_gt_rfdetr.json', 'w') as f:
 predictions = []
 
 # Mappa dei nomi delle classi: COCO originale -> indice 0-based (per RF-DETR)
-# Nota: RF-DETR usa i nomi originali del dataset COCO
 category_names = [cat['name'] for cat in sorted(coco_data['categories'], key=lambda x: x['id']) if cat['name'] != 'cells']
 # Crea una mappa: nome -> id COCO (per il file di output)
 name_to_coco_id = {cat['name']: cat['id'] for cat in coco_data['categories']}
@@ -60,45 +67,40 @@ for img in tqdm(coco_data['images'], desc="Inferenza"):
     img_path = Path(DATA_DIR) / "valid" / "images" / Path(img['file_name']).name
     if not img_path.exists():
         continue
-    
+
     image = Image.open(img_path).convert('RGB')
-    
+
     # Inferenza con RF-DETR
     detections = model.predict(image, threshold=CONFIDENCE_THRESHOLD)
-    
+
     # Accedi agli attributi dell'oggetto Detections
     if hasattr(detections, 'class_id') and hasattr(detections, 'confidence'):
-        # Ottieni i nomi delle classi dal dataset 'data'
         if hasattr(detections, 'data') and 'class_name' in detections.data:
             class_names = detections.data['class_name']
         else:
             class_names = None
-        
+
         for idx, (class_id, confidence, box) in enumerate(zip(
             detections.class_id, detections.confidence, detections.xyxy
         )):
             if confidence > CONFIDENCE_THRESHOLD:
-                # Ottieni il nome della classe
                 if class_names is not None and idx < len(class_names):
                     cat_name = class_names[idx]
                 else:
                     cat_name = None
-                
-                # Salta 'cells' se presente
+
                 if cat_name == 'cells':
                     continue
-                
-                # Ottieni l'ID COCO corrispondente
+
                 if cat_name in name_to_coco_id:
                     coco_cat_id = name_to_coco_id[cat_name]
                 else:
                     continue
-                
-                # Converti bbox in formato COCO [x, y, w, h]
+
                 x1, y1, x2, y2 = box.tolist()
                 w = x2 - x1
                 h = y2 - y1
-                
+
                 predictions.append({
                     'image_id': img['id'],
                     'category_id': coco_cat_id,

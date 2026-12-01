@@ -1,4 +1,15 @@
 # src/check_labels.py
+#
+# SCOPO: Analizza la distribuzione delle classi nei file di label YOLO (.txt)
+# del dataset NMCD, contando quante istanze ci sono per ogni class_id.
+#
+# USO: python src/check_labels.py
+# INPUT: data/NMCD.coco/valid/labels/*.txt
+# OUTPUT: stampa a video il numero di file analizzati e la distribuzione delle classi
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
+
 import os
 from pathlib import Path
 from collections import Counter

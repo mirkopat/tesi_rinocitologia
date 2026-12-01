@@ -1,4 +1,15 @@
-# src/evaluate_clinical.py (versione corretta)
+# src/evaluate_clinical.py
+#
+# SCOPO: Valutazione clinica di un modello YOLO sul dataset NMCD.
+# Calcola l'accuratezza degli endotipi predetti aggregando le predizioni
+# a livello di "paziente virtuale" (50 campi microscopici).
+#
+# USO: python src/evaluate_clinical.py
+# INPUT: data/NMCD.coco/valid/ e checkpoint in runs/detect/results/
+# OUTPUT: stampa a video endotipo predetto, accuratezza e numero di pazienti valutati
+#
+# AUTORE: Mirko Patruno
+# DATA: Settembre 2026
 
 import sys
 import os
@@ -22,7 +33,7 @@ CLASS_NAME_MAP = {
     'epithelial ciliated': 'ciliated',
     'emazia': 'erythrocyte',
     'artefatto': 'artifact',
-    'cells': None  # Escludi 'cells' completamente
+    'cells': None  # Esclude 'cells' completamente
 }
 
 def evaluate_model(model_path, data_dir, split='valid'):
