@@ -431,5 +431,5 @@ It helps the project get discovered and supports further research on clinical va
 
 ---
 
-**Ultimo aggiornamento:** Novembre 2026
+**Ultimo aggiornamento:** Dicembre 2026
 
