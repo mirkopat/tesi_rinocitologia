@@ -265,14 +265,6 @@ Paziente 1: GT=nares           | Pred=nares           | ✅
 
 ## Risultati
 
-### Pipeline
-
-![Pipeline sperimentale](docs/images/pipeline.png)
-
-### Confronto mAP50 vs Accuratezza AICNA
-
-![mAP50 vs AICNA](docs/images/map_vs_aicna.png)
-
 ### Metriche di Detection
 
 | Modello | Epoche | mAP50 | mAP50-95 | Precision | Recall | F1 | Mast cell AP | Eosinophil AP | Neutrophil AP | Tempo |
