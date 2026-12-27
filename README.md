@@ -265,6 +265,14 @@ Paziente 1: GT=nares           | Pred=nares           | ✅
 
 ## Risultati
 
+### Pipeline
+
+![Pipeline sperimentale](docs/images/pipeline.png)
+
+### Confronto mAP50 vs Accuratezza AICNA
+
+![mAP50 vs AICNA](docs/images/map_vs_aicna.png)
+
 ### Metriche di Detection
 
 | Modello | Epoche | mAP50 | mAP50-95 | Precision | Recall | F1 | Mast cell AP | Eosinophil AP | Neutrophil AP | Tempo |
@@ -413,6 +421,13 @@ Questo progetto è distribuito con licenza **Creative Commons Attribution-NonCom
 Puoi condividere e adattare il materiale per scopi non commerciali, citando l'autore e condividendo con la stessa licenza.
 
 Per maggiori informazioni: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+---
+
+## ⭐ Support
+
+If you find this project useful, please consider giving it a ⭐ on GitHub.  
+It helps the project get discovered and supports further research on clinical validation metrics for medical object detection.
 
 ---
 
